@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Account – HelpDesk Pro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <section class="auth-hero" aria-label="Account Information">
+      <div>
+        <div class="row-wrap">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+          </span>
+          <strong>HelpDesk Pro</strong>
+        </div>
+        <h1>Track every support request in one place.</h1>
+        <p>Create a requester account to submit complaints, upload screenshots or logs, follow live status updates, and rate resolutions once fixed.</p>
+      </div>
+      <ul class="auth-feature-list">
+        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Instant unique ticket number for every complaint</span></li>
+        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Direct conversation thread with your assigned agent</span></li>
+        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Complete ticket history accessible anytime</span></li>
+      </ul>
+    </section>
+
+    <section class="auth-panel">
+      <div>
+        <h2>Create requester account</h2>
+        <p class="secondary">Staff roles (Agent, Team Lead, Admin) are assigned by an Administrator.</p>
+      </div>
+
+      <div id="register-alert" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="register-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="reg-name">Full name</label>
+          <input class="input" id="reg-name" name="name" type="text" autocomplete="name" placeholder="e.g. Ananya Krishnan" required>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email address</label>
+          <input class="input" id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input class="input" id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          <span class="field-hint">Use 8 or more characters with a mix of letters and numbers.</span>
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm password</label>
+          <input class="input" id="reg-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="register-submit">Create Account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="/login.html">Sign in</a></p>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>

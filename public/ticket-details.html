@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Details – HelpDesk Pro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="row-wrap">
+          <a id="back-link" href="/requester-dashboard.html" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Back
+          </a>
+        </div>
+
+        <div id="td-created-banner" class="alert alert-success hidden" role="status"></div>
+        <div id="td-error-banner" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="td-loading" class="card card-body muted">Loading ticket details...</div>
+
+        <div id="td-content" class="hidden stack-md">
+          <section class="ticket-hero" id="td-hero"></section>
+
+          <div class="grid-main-side">
+            <div class="stack-md">
+              <section class="card">
+                <div class="card-header">
+                  <h3>Original Request</h3>
+                  <span class="small muted" id="td-created-at"></span>
+                </div>
+                <div class="card-body">
+                  <p class="message-body" id="td-description"></p>
+                </div>
+              </section>
+
+              <section class="card hidden" id="td-resolution-card">
+                <div class="card-header">
+                  <h3>Resolution Summary</h3>
+                  <span class="badge status-resolved"><span class="badge-dot"></span>Resolved</span>
+                </div>
+                <div class="card-body">
+                  <p class="message-body" id="td-resolution-text"></p>
+                  <p class="small muted" id="td-resolved-at"></p>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h3>Attachments</h3>
+                  <span class="small muted tabular" id="td-att-count">0 files</span>
+                </div>
+                <div class="card-body stack-md">
+                  <div class="attachment-list" id="td-attachments"></div>
+                  <form id="td-upload-form" class="row-wrap hidden" novalidate>
+                    <label class="sr-only" for="td-file-input">Attach file</label>
+                    <input class="input" id="td-file-input" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.csv,.doc,.docx">
+                    <button type="submit" class="btn btn-secondary btn-sm" id="td-upload-btn">Upload Attachment</button>
+                  </form>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h3>Conversation Thread</h3>
+                  <span class="small muted tabular" id="td-msg-count">0 messages</span>
+                </div>
+                <div class="card-body stack-md">
+                  <div class="thread-list" id="td-thread"></div>
+
+                  <form id="td-reply-form" class="form-stack hidden" novalidate>
+                    <div class="field">
+                      <label for="td-reply-text">Add comment or update</label>
+                      <textarea class="textarea" id="td-reply-text" rows="3" maxlength="4000" placeholder="Write a message to the requester or support team..." required></textarea>
+                    </div>
+                    <div class="row-wrap">
+                      <button type="submit" class="btn btn-primary" id="td-reply-submit">Post Comment</button>
+                      <label class="checkbox-row hidden" id="td-resnote-wrap">
+                        <input type="checkbox" id="td-resnote-check">
+                        <span>Mark as resolution note</span>
+                      </label>
+                    </div>
+                  </form>
+                </div>
+              </section>
+
+              <section class="card hidden" id="td-feedback-card">
+                <div class="card-header">
+                  <h3>Support Feedback</h3>
+                </div>
+                <div class="card-body" id="td-feedback-body"></div>
+              </section>
+            </div>
+
+            <aside class="stack-md">
+              <section class="card">
+                <div class="card-header">
+                  <h3>Ticket Summary</h3>
+                </div>
+                <div class="card-body">
+                  <dl class="info-kv" id="td-summary-kv"></dl>
+                </div>
+              </section>
+
+              <section class="card hidden" id="td-controls-card">
+                <div class="card-header">
+                  <h3>Staff Controls</h3>
+                </div>
+                <div class="card-body stack-md">
+                  <div id="td-control-alert" class="alert alert-error hidden" role="alert"></div>
+
+                  <form id="td-assign-form" class="form-stack hidden" novalidate>
+                    <div class="field">
+                      <label for="td-assign-select">Assigned Support Agent</label>
+                      <select class="select" id="td-assign-select"></select>
+                    </div>
+                    <div class="field">
+                      <label for="td-assign-note">Assignment Note (optional)</label>
+                      <input class="input" id="td-assign-note" type="text" maxlength="255" placeholder="e.g. Escalated to network team">
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm">Update Assignment</button>
+                  </form>
+
+                  <form id="td-priority-form" class="form-stack hidden" novalidate>
+                    <div class="field">
+                      <label for="td-priority-select">Priority Level</label>
+                      <select class="select" id="td-priority-select">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-sm">Update Priority</button>
+                  </form>
+
+                  <form id="td-status-form" class="form-stack hidden" novalidate>
+                    <div class="field">
+                      <label for="td-status-select">Next Valid Status</label>
+                      <select class="select" id="td-status-select"></select>
+                    </div>
+                    <div class="field">
+                      <label for="td-status-note" id="td-status-note-label">Transition Note</label>
+                      <textarea class="textarea" id="td-status-note" rows="3" maxlength="2000" placeholder="Add context or resolution notes..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" id="td-status-btn">Update Status</button>
+                  </form>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h3>Status History</h3>
+                </div>
+                <div class="card-body">
+                  <ol class="timeline" id="td-status-history"></ol>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h3>Assignment History</h3>
+                </div>
+                <div class="card-body">
+                  <ol class="timeline" id="td-assignment-history"></ol>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h3>Audit Trail</h3>
+                </div>
+                <div class="card-body">
+                  <ol class="timeline" id="td-audit-trail"></ol>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/ticket-details.js"></script>
+</body>
+</html>

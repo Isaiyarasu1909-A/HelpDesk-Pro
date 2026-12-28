@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Ticket – HelpDesk Pro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h2>Submit a Support Ticket</h2>
+            <p>Describe your issue clearly. HelpDesk Pro will generate a unique ticket reference number and set initial status to <strong>Open</strong>.</p>
+          </div>
+          <a href="/requester-dashboard.html" class="btn btn-secondary">Back to My Tickets</a>
+        </div>
+
+        <div class="grid-main-side">
+          <section class="card">
+            <div class="card-header">
+              <h3>Complaint Details</h3>
+              <span class="badge status-open"><span class="badge-dot"></span>Starts as Open</span>
+            </div>
+            <div class="card-body">
+              <div id="create-alert" class="alert alert-error hidden" role="alert"></div>
+              <form id="create-ticket-form" class="form-stack" novalidate>
+                <div class="form-grid-2 form-grid-single" id="cat-priority-grid">
+                  <div class="field">
+                    <label for="ticket-category">Category</label>
+                    <select class="select" id="ticket-category" name="category" required>
+                      <option value="">Select a category...</option>
+                    </select>
+                  </div>
+                  <div class="field hidden" id="priority-field">
+                    <label for="ticket-priority">Initial Priority (Staff)</label>
+                    <select class="select" id="ticket-priority" name="priority">
+                      <option value="Medium">Medium (Default)</option>
+                      <option value="Low">Low</option>
+                      <option value="High">High</option>
+                      <option value="Critical">Critical</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="ticket-subject">Subject</label>
+                  <input class="input" id="ticket-subject" name="subject" type="text" maxlength="200" placeholder="Short summary, e.g. College Wi-Fi not connecting in Block B" required>
+                </div>
+
+                <div class="field">
+                  <label for="ticket-description">Description</label>
+                  <textarea class="textarea" id="ticket-description" name="description" rows="6" maxlength="5000" placeholder="Explain what happened, where it occurred, any error message shown, and what you have already tried." required></textarea>
+                  <span class="field-hint" id="desc-counter">0 / 5000 characters</span>
+                </div>
+
+                <div class="field">
+                  <label for="ticket-attachment">Attachment (optional)</label>
+                  <label class="dropzone" id="dropzone" for="ticket-attachment">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <strong>Click to choose a file or drag and drop</strong>
+                    <span class="small muted">Allowed: PNG, JPG, GIF, WEBP, PDF, TXT, CSV, DOC, DOCX (max 5 MB)</span>
+                  </label>
+                  <input class="sr-only" id="ticket-attachment" name="attachment" type="file" accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.csv,.doc,.docx">
+                  <div id="selected-file-chip" class="file-chip hidden">
+                    <span id="selected-file-name"></span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="clear-file-btn">Remove</button>
+                  </div>
+                </div>
+
+                <div class="row-wrap">
+                  <button type="submit" class="btn btn-primary" id="create-submit">Submit Ticket</button>
+                  <a href="/requester-dashboard.html" class="btn btn-secondary">Cancel</a>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <aside class="stack-md">
+            <section class="card">
+              <div class="card-header">
+                <h3>What happens next?</h3>
+              </div>
+              <div class="card-body">
+                <ol class="timeline">
+                  <li>
+                    <div class="timeline-title">1. Unique ID generated</div>
+                    <div class="timeline-note">Your complaint receives a permanent reference number such as <strong>HD-1011</strong>.</div>
+                  </li>
+                  <li>
+                    <div class="timeline-title">2. Team Lead / Admin assigns</div>
+                    <div class="timeline-note">Priority is reviewed and an authorized support agent is assigned.</div>
+                  </li>
+                  <li>
+                    <div class="timeline-title">3. Live updates &amp; replies</div>
+                    <div class="timeline-note">You receive notifications as status changes or agents ask for details.</div>
+                  </li>
+                  <li>
+                    <div class="timeline-title">4. Resolution &amp; feedback</div>
+                    <div class="timeline-note">Once solved, resolution notes stay saved in history and you can rate the experience.</div>
+                  </li>
+                </ol>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-header">
+                <h3>Tips for faster support</h3>
+              </div>
+              <div class="card-body stack-sm small secondary">
+                <p>Include exact error codes or room/device numbers in your description.</p>
+                <p>Attach a screenshot or log file when the problem shows a visual error.</p>
+                <p>Avoid uploading passwords or sensitive personal documents.</p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/create-ticket.js"></script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard – HelpDesk Pro</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 id="adm-heading">Operations &amp; Admin Dashboard</h2>
+            <p>Monitor pending &amp; overdue tickets, balance support-agent workload, manage categories, SLA deadlines, and audit logs.</p>
+          </div>
+          <div class="row-wrap">
+            <a href="/api/tickets/export" class="btn btn-secondary">Export CSV</a>
+            <a href="/create-ticket.html" class="btn btn-primary">New Ticket</a>
+          </div>
+        </div>
+
+        <div id="adm-overdue-banner" class="alert alert-error hidden" role="alert"></div>
+
+        <section class="kpi-grid" aria-label="Organization metrics">
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Tickets</span>
+              <span class="kpi-icon kpi-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="adm-kpi-total">0</div>
+            <span class="kpi-sub">All recorded requests</span>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Unassigned Open</span>
+              <span class="kpi-icon kpi-icon-sky">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="adm-kpi-unassigned">0</div>
+            <span class="kpi-sub">Awaiting owner assignment</span>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Pending Active</span>
+              <span class="kpi-icon kpi-icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="adm-kpi-pending">0</div>
+            <span class="kpi-sub">Not yet resolved</span>
+          </article>
+          <article class="kpi-card" id="adm-kpi-overdue-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Overdue Alerts</span>
+              <span class="kpi-icon kpi-icon-red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="adm-kpi-overdue">0</div>
+            <span class="kpi-sub">Past SLA deadline</span>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Resolved</span>
+              <span class="kpi-icon kpi-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="adm-kpi-resolved">0</div>
+            <span class="kpi-sub" id="adm-kpi-rating">Avg rating: —</span>
+          </article>
+        </section>
+
+        <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tickets">Tickets &amp; Workload</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="analytics">Reports &amp; Analytics</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="categories">Categories</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sla">SLA Rules</button>
+          <button type="button" class="tab-btn hidden" role="tab" aria-selected="false" data-tab="users" id="tab-btn-users">Users &amp; Roles</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit Trail</button>
+        </nav>
+
+        <!-- TAB 1: Tickets & Workload -->
+        <section id="pane-tickets" class="stack-md">
+          <div class="grid-2">
+            <section class="card">
+              <div class="card-header">
+                <h3>Support-Agent Workload</h3>
+                <span class="small muted">Click an agent to filter tickets</span>
+              </div>
+              <div class="card-body stack-sm" id="adm-workload-list">
+                <p class="small muted">Loading workload...</p>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h3>Overdue Tickets</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="adm-show-overdue-btn">Show all</button>
+              </div>
+              <div class="card-body stack-sm" id="adm-overdue-list">
+                <p class="small muted">Checking SLA status...</p>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>All Tickets</h3>
+              <span class="small muted tabular" id="adm-count-label">0 tickets</span>
+            </div>
+            <div class="filter-bar">
+              <input type="search" class="input filter-search" id="adm-filter-q" placeholder="Search ticket #, subject, user...">
+              <select class="select filter-select" id="adm-filter-category" aria-label="Filter by category">
+                <option value="all">All categories</option>
+              </select>
+              <select class="select filter-select" id="adm-filter-priority" aria-label="Filter by priority">
+                <option value="all">All priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select class="select filter-select" id="adm-filter-status" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="Open">Open</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Waiting for Requester">Waiting for Requester</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+              <select class="select filter-select" id="adm-filter-agent" aria-label="Filter by assigned employee">
+                <option value="all">All employees</option>
+                <option value="unassigned">Unassigned only</option>
+              </select>
+              <label class="checkbox-row">
+                <input type="checkbox" id="adm-filter-overdue">
+                <span>Overdue</span>
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" id="adm-filter-reset">Reset</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket #</th>
+                    <th>Subject &amp; Requester</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>SLA</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-tickets-tbody">
+                  <tr><td colspan="7" class="empty-state">Loading tickets...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- TAB 2: Analytics -->
+        <section id="pane-analytics" class="hidden stack-md">
+          <div class="grid-2">
+            <article class="card">
+              <div class="card-header"><h3>Tickets by Status</h3></div>
+              <div class="card-body bar-list" id="chart-status"></div>
+            </article>
+            <article class="card">
+              <div class="card-header"><h3>Tickets by Priority</h3></div>
+              <div class="card-body bar-list" id="chart-priority"></div>
+            </article>
+          </div>
+          <article class="card">
+            <div class="card-header"><h3>Tickets by Category</h3></div>
+            <div class="card-body bar-list" id="chart-category"></div>
+          </article>
+        </section>
+
+        <!-- TAB 3: Categories -->
+        <section id="pane-categories" class="hidden stack-md">
+          <div class="card">
+            <div class="card-header">
+              <h3>Manage Ticket Categories</h3>
+              <span class="small muted" id="cat-role-hint"></span>
+            </div>
+            <div class="card-body stack-md">
+              <form id="cat-add-form" class="form-grid-2 hidden" novalidate>
+                <div class="field">
+                  <label for="cat-name-input">Category name</label>
+                  <input class="input" id="cat-name-input" type="text" maxlength="100" placeholder="e.g. Library Services" required>
+                </div>
+                <div class="field">
+                  <label for="cat-desc-input">Description</label>
+                  <div class="inline-action-row">
+                    <input class="input" id="cat-desc-input" type="text" maxlength="255" placeholder="Brief description">
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                  </div>
+                </div>
+              </form>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Description</th>
+                      <th>Tickets</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cat-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SLA Rules -->
+        <section id="pane-sla" class="hidden stack-md">
+          <div class="card">
+            <div class="card-header">
+              <h3>Priority SLA Deadlines</h3>
+              <span class="small muted">Tickets unresolved past these hours trigger Overdue Alerts</span>
+            </div>
+            <div class="card-body stack-md">
+              <div id="sla-alert" class="alert alert-info hidden"></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Priority</th>
+                      <th>Deadline (hours)</th>
+                      <th>Last Updated</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sla-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Users (Admin only) -->
+        <section id="pane-users" class="hidden stack-md">
+          <div class="card">
+            <div class="card-header">
+              <h3>User Accounts &amp; Roles</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="open-add-user-btn">Add User</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Created Tickets</th>
+                    <th>Active Assigned</th>
+                    <th>Joined</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Audit Trail -->
+        <section id="pane-audit" class="hidden stack-md">
+          <div class="card">
+            <div class="card-header">
+              <h3>Timestamped Audit Trail</h3>
+              <span class="small muted">Latest 200 events</span>
+            </div>
+            <div class="filter-bar">
+              <input type="search" class="input filter-search" id="audit-filter-q" placeholder="Search ticket #, actor, or details...">
+              <select class="select filter-select" id="audit-filter-action" aria-label="Filter by action">
+                <option value="all">All actions</option>
+                <option value="TICKET_CREATED">TICKET_CREATED</option>
+                <option value="TICKET_ASSIGNED">TICKET_ASSIGNED</option>
+                <option value="TICKET_REASSIGNED">TICKET_REASSIGNED</option>
+                <option value="PRIORITY_CHANGED">PRIORITY_CHANGED</option>
+                <option value="STATUS_CHANGED">STATUS_CHANGED</option>
+                <option value="TICKET_REOPENED">TICKET_REOPENED</option>
+                <option value="COMMENT_ADDED">COMMENT_ADDED</option>
+                <option value="RESOLUTION_NOTE_ADDED">RESOLUTION_NOTE_ADDED</option>
+                <option value="ATTACHMENT_UPLOADED">ATTACHMENT_UPLOADED</option>
+                <option value="FEEDBACK_SUBMITTED">FEEDBACK_SUBMITTED</option>
+                <option value="USER_LOGIN">USER_LOGIN</option>
+                <option value="USER_REGISTERED">USER_REGISTERED</option>
+                <option value="USER_CREATED">USER_CREATED</option>
+                <option value="USER_ROLE_CHANGED">USER_ROLE_CHANGED</option>
+                <option value="CATEGORY_CREATED">CATEGORY_CREATED</option>
+                <option value="CATEGORY_UPDATED">CATEGORY_UPDATED</option>
+                <option value="CATEGORY_DELETED">CATEGORY_DELETED</option>
+                <option value="SLA_UPDATED">SLA_UPDATED</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Action</th>
+                    <th>Ticket #</th>
+                    <th>Actor</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Assign Ticket Dialog -->
+  <dialog class="modal" id="assign-dialog" aria-labelledby="assign-dialog-title">
+    <form method="dialog" id="assign-dialog-form">
+      <div class="modal-header">
+        <h3 id="assign-dialog-title">Assign Ticket</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="assign-dialog-close" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="small secondary" id="assign-dialog-subtitle"></p>
+        <div class="field">
+          <label for="assign-dialog-agent">Support Employee</label>
+          <select class="select" id="assign-dialog-agent"></select>
+        </div>
+        <div class="field">
+          <label for="assign-dialog-note">Note (optional)</label>
+          <input class="input" id="assign-dialog-note" type="text" maxlength="255" placeholder="Add context for the assigned agent">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="assign-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="assign-dialog-save">Save Assignment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add User Dialog -->
+  <dialog class="modal" id="user-dialog" aria-labelledby="user-dialog-title">
+    <form method="dialog" id="user-dialog-form">
+      <div class="modal-header">
+        <h3 id="user-dialog-title">Create User Account</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="user-dialog-close" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="user-dialog-alert" class="alert alert-error hidden" role="alert"></div>
+        <div class="field">
+          <label for="new-user-name">Full name</label>
+          <input class="input" id="new-user-name" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="new-user-email">Email</label>
+          <input class="input" id="new-user-email" type="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="new-user-password">Temporary password</label>
+          <input class="input" id="new-user-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Min 8 characters">
+        </div>
+        <div class="field">
+          <label for="new-user-role">Role</label>
+          <select class="select" id="new-user-role">
+            <option value="requester">Requester</option>
+            <option value="agent">Support Agent</option>
+            <option value="team_lead">Team Lead</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="user-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="user-dialog-save">Create Account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/admin-dashboard.js"></script>
+</body>
+</html>
