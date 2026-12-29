@@ -132,7 +132,7 @@ function createSession(db, userId, config) {
   const maxAgeSeconds = Math.floor(config.sessionTtlMs / 1000);
   return {
     token,
-    cookie: buildSessionCookie(config.sessionCookieName, token, maxAgeSeconds),
+    cookie: buildSessionCookie(config.sessionCookieName, token, maxAgeSeconds, config.cookieSecure),
   };
 }
 
@@ -407,7 +407,7 @@ async function handleApiRequest(req, res, url, db, config) {
       if (auth) {
         db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(auth.tokenHash);
       }
-      return sendJson(res, 200, { ok: true }, { 'Set-Cookie': clearSessionCookie(config.sessionCookieName) });
+      return sendJson(res, 200, { ok: true }, { 'Set-Cookie': clearSessionCookie(config.sessionCookieName, config.cookieSecure) });
     }
 
     // ── Authenticated Session Check ─────────────────────────────────────

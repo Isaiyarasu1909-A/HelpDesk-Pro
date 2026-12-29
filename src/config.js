@@ -5,8 +5,12 @@ const path = require('node:path');
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 function createConfig(overrides = {}) {
-  const dataDir = overrides.dataDir || process.env.HELPDESK_DATA_DIR || path.join(ROOT_DIR, 'data');
-  const uploadsDir = overrides.uploadsDir || process.env.HELPDESK_UPLOADS_DIR || path.join(ROOT_DIR, 'uploads');
+  const isServerless = process.env.VERCEL === '1' || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+  const defaultDataDir = isServerless ? path.join('/tmp', 'helpdesk-data') : path.join(ROOT_DIR, 'data');
+  const defaultUploadsDir = isServerless ? path.join('/tmp', 'helpdesk-uploads') : path.join(ROOT_DIR, 'uploads');
+
+  const dataDir = overrides.dataDir || process.env.HELPDESK_DATA_DIR || defaultDataDir;
+  const uploadsDir = overrides.uploadsDir || process.env.HELPDESK_UPLOADS_DIR || defaultUploadsDir;
 
   return {
     port: Number(overrides.port ?? process.env.PORT ?? 3000),
@@ -17,6 +21,7 @@ function createConfig(overrides = {}) {
     dbPath: overrides.dbPath || path.join(dataDir, 'helpdesk.sqlite'),
     uploadsDir,
     sessionCookieName: 'hd_session',
+    cookieSecure: Boolean(overrides.cookieSecure ?? process.env.VERCEL === '1'),
     sessionTtlMs: 1000 * 60 * 60 * 24 * 7, // 7 days
     maxJsonBodyBytes: 1024 * 1024, // 1 MB
     maxUploadBytes: 5 * 1024 * 1024, // 5 MB per file

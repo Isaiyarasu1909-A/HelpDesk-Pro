@@ -2,6 +2,9 @@ data/
 uploads/*
 !uploads/.gitkeep
 node_modules/
+.vercel/
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel

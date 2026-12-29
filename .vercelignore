@@ -1,0 +1,7 @@
+data/
+uploads/*
+!uploads/.gitkeep
+tests/
+database/
+.git/
+*.log

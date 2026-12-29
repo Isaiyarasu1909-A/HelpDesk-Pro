@@ -141,4 +141,15 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createApp };
+let defaultApp = null;
+
+function handler(req, res) {
+  if (!defaultApp) {
+    defaultApp = createApp();
+  }
+  defaultApp.server.emit('request', req, res);
+}
+
+handler.createApp = createApp;
+
+module.exports = handler;

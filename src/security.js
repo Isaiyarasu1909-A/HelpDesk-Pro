@@ -48,12 +48,12 @@ function parseCookies(cookieHeader) {
   return out;
 }
 
-function buildSessionCookie(name, token, maxAgeSeconds) {
-  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+function buildSessionCookie(name, token, maxAgeSeconds, secure = false) {
+  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure ? '; Secure' : ''}`;
 }
 
-function clearSessionCookie(name) {
-  return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`;
+function clearSessionCookie(name, secure = false) {
+  return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
 }
 
 function sanitizeDisplayFileName(rawName) {
