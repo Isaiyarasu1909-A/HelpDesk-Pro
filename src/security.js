@@ -49,7 +49,54 @@ function parseCookies(cookieHeader) {
 }
 
 function buildSessionCookie(name, token, maxAgeSeconds, secure = false) {
-  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure ? '; Secure' : ''}`;
+  const maxAgePart = maxAgeSeconds != null ? `; Max-Age=${maxAgeSeconds}` : '';
+  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${maxAgePart}${secure ? '; Secure' : ''}`;
+}
+
+function createMathCaptcha(secret, ttlMs = 10 * 60 * 1000) {
+  const a = crypto.randomInt(1, 10);
+  const b = crypto.randomInt(1, 10);
+  const answer = a + b;
+  const expiresAt = Date.now() + ttlMs;
+  const sig = crypto
+    .createHmac('sha256', secret)
+    .update(`${answer}.${expiresAt}`)
+    .digest('hex');
+  return {
+    question: `${a} + ${b} = ?`,
+    token: `${expiresAt}.${sig}`,
+  };
+}
+
+function verifyMathCaptcha(secret, token, rawAnswer) {
+  if (typeof token !== 'string' || !token.includes('.')) return false;
+  const [expiresStr, sigHex] = token.split('.');
+  const expiresAt = Number(expiresStr);
+  if (!Number.isFinite(expiresAt) || expiresAt < Date.now() || !/^[a-f0-9]{64}$/i.test(sigHex || '')) {
+    return false;
+  }
+  const answerStr = String(rawAnswer ?? '').trim();
+  if (!/^-?\d+$/.test(answerStr)) return false;
+  const expectedHex = crypto
+    .createHmac('sha256', secret)
+    .update(`${Number(answerStr)}.${expiresAt}`)
+    .digest('hex');
+  const sigBuf = Buffer.from(sigHex, 'hex');
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  if (sigBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(sigBuf, expectedBuf);
+}
+
+function generateResetCode() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+function verifyTokenHashEqual(rawValue, storedHashHex) {
+  if (!storedHashHex || !/^[a-f0-9]{64}$/i.test(storedHashHex)) return false;
+  const candidateBuf = Buffer.from(hashToken(String(rawValue || '').trim()), 'hex');
+  const storedBuf = Buffer.from(storedHashHex, 'hex');
+  if (candidateBuf.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(candidateBuf, storedBuf);
 }
 
 function clearSessionCookie(name, secure = false) {
@@ -191,6 +238,10 @@ module.exports = {
   parseCookies,
   buildSessionCookie,
   clearSessionCookie,
+  createMathCaptcha,
+  verifyMathCaptcha,
+  generateResetCode,
+  verifyTokenHashEqual,
   sanitizeDisplayFileName,
   validateAttachment,
   escapeCsvCell,

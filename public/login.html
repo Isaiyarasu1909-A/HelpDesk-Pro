@@ -6,78 +6,258 @@
   <title>Sign In – HelpDesk Pro</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body class="auth-body">
-  <main class="auth-shell">
-    <section class="auth-hero" aria-label="About HelpDesk Pro">
-      <div>
-        <div class="row-wrap">
-          <span class="brand-mark">
+<body class="login-v2-body">
+  <main class="login-v2-shell">
+    <!-- LEFT: Highlighted HelpDesk Pro Hero Panel -->
+    <section class="login-v2-hero" aria-label="About HelpDesk Pro">
+      <div class="login-hero-content">
+        <div class="login-hero-brand">
+          <span class="brand-mark brand-mark-blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
               <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
             </svg>
           </span>
-          <strong>HelpDesk Pro</strong>
+          <span class="login-hero-eyebrow">Support &amp; Complaint Management Platform</span>
         </div>
-        <h1>Structured complaint &amp; support ticket management.</h1>
-        <p>Every request receives a unique reference number, clear ownership, priority-based SLA tracking, and a complete conversation and audit trail from submission to resolution.</p>
+
+        <div class="login-hero-headline-wrap">
+          <span class="login-hero-kicker">Welcome to</span>
+          <h1 class="login-hero-title">
+            HelpDesk <span class="login-hero-highlight">Pro</span>
+          </h1>
+          <p class="login-hero-subtitle">Complaint &amp; Support Ticket Management System</p>
+        </div>
+
+        <p class="login-hero-desc">
+          Bring every phone call, email, chat, and walk-in complaint into one structured workspace. Every request receives a unique reference number, clear staff ownership, priority-based SLA tracking, and a complete conversation history from submission to resolution.
+        </p>
+
+        <div class="login-hero-grid" aria-label="Key features">
+          <article class="login-hero-card">
+            <div class="login-hero-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+            </div>
+            <h3>Unique Ticket IDs</h3>
+            <p>Auto-generated <strong>HD-XXXX</strong> tracking numbers with validated file attachments.</p>
+          </article>
+
+          <article class="login-hero-card">
+            <div class="login-hero-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Guided Workflow</h3>
+            <p>Enforced lifecycle from Open → Assigned → In Progress → Waiting → Resolved.</p>
+          </article>
+
+          <article class="login-hero-card">
+            <div class="login-hero-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+            <h3>Live SLA &amp; Workload</h3>
+            <p>Configurable deadlines, overdue alerts, and balanced agent queue visibility.</p>
+          </article>
+
+          <article class="login-hero-card">
+            <div class="login-hero-card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Full Audit Trail</h3>
+            <p>Timestamped records for every assignment, reply, priority change, and resolution.</p>
+          </article>
+        </div>
+
+        <div class="login-hero-stats" aria-label="Platform overview">
+          <div>
+            <strong>4 Roles</strong>
+            <span>Requester to Admin</span>
+          </div>
+          <div>
+            <strong>5 Stages</strong>
+            <span>Controlled workflow</span>
+          </div>
+          <div>
+            <strong>4 SLAs</strong>
+            <span>Low to Critical</span>
+          </div>
+          <div>
+            <strong>100%</strong>
+            <span>Retained history</span>
+          </div>
+        </div>
       </div>
-      <ul class="auth-feature-list">
-        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Auto-generated ticket IDs like <strong>HD-1001</strong> with optional file attachments</span></li>
-        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Controlled workflow: Open → Assigned → In Progress → Waiting → Resolved</span></li>
-        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Real-time overdue alerts, agent workload balance &amp; timestamped audit logs</span></li>
-        <li><span class="auth-feature-check" aria-hidden="true">✓</span><span>Dedicated views for Requesters, Agents, Team Leads &amp; Administrators</span></li>
-      </ul>
     </section>
 
-    <section class="auth-panel">
-      <div>
-        <h2>Welcome back</h2>
-        <p class="secondary">Sign in to access your HelpDesk Pro workspace.</p>
+    <!-- RIGHT: Sign In Panel -->
+    <section class="login-v2-form-side" aria-label="Sign in">
+      <div class="login-v2-inner">
+        <div class="login-v2-dots" role="tablist" aria-label="Sign in panels">
+          <button type="button" class="login-dot active" id="dot-signin" role="tab" aria-selected="true" aria-controls="panel-signin" title="Sign In"></button>
+          <button type="button" class="login-dot" id="dot-demo" role="tab" aria-selected="false" aria-controls="panel-demo" title="Quick Demo Accounts"></button>
+        </div>
+
+        <div class="login-clock-pill" id="login-clock-pill" aria-live="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15 15"/>
+          </svg>
+          <span id="login-clock-text" class="tabular">Loading time…</span>
+        </div>
+
+        <div id="login-alert" class="alert alert-error hidden" role="alert"></div>
+
+        <!-- Panel 1: Main Sign In Card -->
+        <div id="panel-signin" class="login-panel-anim" role="tabpanel" aria-labelledby="dot-signin">
+          <form id="login-form" novalidate>
+            <div class="login-form-card">
+              <div class="login-field">
+                <label class="login-label" for="login-email">LOGIN ID</label>
+                <div class="login-input-wrap">
+                  <span class="login-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </span>
+                  <input class="login-input" id="login-email" name="email" type="email" autocomplete="username" placeholder="Enter your email address" required>
+                </div>
+                <p class="login-id-hint">Requester → Email &nbsp;·&nbsp; Support Staff / Admin → Work Email</p>
+              </div>
+
+              <div class="login-field">
+                <label class="login-label" for="login-password">PASSWORD</label>
+                <div class="login-input-wrap">
+                  <span class="login-input-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </span>
+                  <input class="login-input login-input-has-end" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                  <button type="button" class="login-eye-btn" id="toggle-password-btn" aria-label="Show password" aria-pressed="false">
+                    <svg id="eye-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg id="eye-icon-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="login-options-row">
+                <label class="login-remember" for="login-remember">
+                  <input type="checkbox" id="login-remember" name="remember">
+                  <span>Remember me on this device</span>
+                </label>
+                <button type="button" class="login-forgot-link" id="open-forgot-btn">Forgot password?</button>
+              </div>
+            </div>
+
+            <button type="submit" class="login-submit-btn" id="login-submit">
+              <span>Sign In</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Panel 2: Quick Demo Accounts -->
+        <div id="panel-demo" class="login-panel-anim hidden" role="tabpanel" aria-labelledby="dot-demo">
+          <div class="login-form-card">
+            <div class="demo-box-header">
+              <span class="login-label">QUICK DEMO ACCOUNTS</span>
+              <span class="mono small muted">Password: HelpDesk@123</span>
+            </div>
+            <p class="small secondary">Click any role below to fill credentials into the Sign In form.</p>
+            <div class="demo-grid">
+              <button type="button" class="demo-btn" data-email="arun@helpdesk.local">
+                <strong>Requester (Arun)</strong>
+                <span>arun@helpdesk.local</span>
+              </button>
+              <button type="button" class="demo-btn" data-email="priya@helpdesk.local">
+                <strong>Agent (Priya)</strong>
+                <span>priya@helpdesk.local</span>
+              </button>
+              <button type="button" class="demo-btn" data-email="karthik@helpdesk.local">
+                <strong>Team Lead (Karthik)</strong>
+                <span>karthik@helpdesk.local</span>
+              </button>
+              <button type="button" class="demo-btn" data-email="admin@helpdesk.local">
+                <strong>Administrator</strong>
+                <span>admin@helpdesk.local</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-full" id="back-to-signin-btn">Back to Sign In Form</button>
+          </div>
+        </div>
+
+        <div class="login-security-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <polyline points="9 12 11 14 15 10"/>
+          </svg>
+          <span>Secured with salted hashing &amp; HTTPS sessions</span>
+        </div>
+
+        <div class="login-v2-links">
+          <span>New requester? <a href="/register.html">Create an account</a></span>
+          <span class="muted">·</span>
+          <button type="button" class="login-inline-btn" id="toggle-demo-link">Demo accounts</button>
+        </div>
+
+        <footer class="login-v2-footer">© 2026 HelpDesk Pro. All rights reserved.</footer>
       </div>
-
-      <div id="login-alert" class="alert alert-error hidden" role="alert"></div>
-
-      <form id="login-form" class="form-stack" novalidate>
-        <div class="field">
-          <label for="login-email">Email address</label>
-          <input class="input" id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        </div>
-        <div class="field">
-          <label for="login-password">Password</label>
-          <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="login-submit">Sign In</button>
-      </form>
-
-      <div class="demo-box" aria-label="Demo accounts">
-        <div class="demo-box-header">
-          <span>Quick demo accounts</span>
-          <span class="mono muted">HelpDesk@123</span>
-        </div>
-        <div class="demo-grid">
-          <button type="button" class="demo-btn" data-email="arun@helpdesk.local">
-            <strong>Requester (Arun)</strong>
-            <span>arun@helpdesk.local</span>
-          </button>
-          <button type="button" class="demo-btn" data-email="priya@helpdesk.local">
-            <strong>Agent (Priya)</strong>
-            <span>priya@helpdesk.local</span>
-          </button>
-          <button type="button" class="demo-btn" data-email="karthik@helpdesk.local">
-            <strong>Team Lead (Karthik)</strong>
-            <span>karthik@helpdesk.local</span>
-          </button>
-          <button type="button" class="demo-btn" data-email="admin@helpdesk.local">
-            <strong>Admin</strong>
-            <span>admin@helpdesk.local</span>
-          </button>
-        </div>
-      </div>
-
-      <p class="auth-switch">New requester? <a href="/register.html">Create an account</a></p>
     </section>
   </main>
+
+  <!-- Forgot Password Dialog -->
+  <dialog class="modal" id="forgot-dialog" aria-labelledby="forgot-dialog-title">
+    <div class="modal-header">
+      <h3 id="forgot-dialog-title">Reset your password</h3>
+      <button type="button" class="btn btn-ghost btn-sm" id="forgot-close-btn" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="modal-body stack-md">
+      <div id="forgot-alert" class="alert alert-error hidden" role="alert"></div>
+
+      <!-- Step 1: Request 6-digit code -->
+      <form id="forgot-request-form" class="form-stack login-panel-anim" novalidate>
+        <p class="small secondary">Enter your registered email address and we'll generate a 6-digit verification code valid for 15 minutes.</p>
+        <div class="field">
+          <label for="forgot-email">Registered email address</label>
+          <input class="input" id="forgot-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="forgot-send-btn">Send Verification Code</button>
+      </form>
+
+      <!-- Step 2: Enter code + new password -->
+      <form id="forgot-reset-form" class="form-stack login-panel-anim hidden" novalidate>
+        <div id="forgot-demo-box" class="alert alert-info hidden" role="status"></div>
+        <div class="field">
+          <label for="reset-code">6-digit verification code</label>
+          <input class="input mono" id="reset-code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+        </div>
+        <div class="field">
+          <label for="reset-new-password">New password</label>
+          <input class="input" id="reset-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="field">
+          <label for="reset-confirm-password">Confirm new password</label>
+          <input class="input" id="reset-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password" required>
+        </div>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-secondary" id="forgot-back-btn">Change email</button>
+          <button type="submit" class="btn btn-primary" id="forgot-reset-btn">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <script src="/js/api.js"></script>
   <script src="/js/login.js"></script>

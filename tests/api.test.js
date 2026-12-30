@@ -38,14 +38,14 @@ async function api(urlPath, { method = 'GET', body, cookie = '', headers = {} } 
   return { res, status: res.status, data, cookie: extractCookie(res) };
 }
 
-async function loginAs(email, password = 'HelpDesk@123') {
+async function loginAs(email, password = 'HelpDesk@123', { remember = false } = {}) {
   const result = await api('/api/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, remember },
   });
   assert.equal(result.status, 200, `Login failed for ${email}: ${JSON.stringify(result.data)}`);
   assert.ok(result.cookie, 'Expected session cookie');
-  return { cookie: result.cookie, user: result.data.user };
+  return { cookie: result.cookie, user: result.data.user, setCookie: (result.res.headers.getSetCookie ? result.res.headers.getSetCookie()[0] : result.res.headers.get('set-cookie')) || '' };
 }
 
 test.before(async () => {
@@ -103,6 +103,58 @@ test('Authentication, self-registration role lock, logout, and CSRF origin guard
   assert.equal(out.status, 200);
   const afterOut = await api('/api/auth/me', { cookie: reg.cookie });
   assert.equal(afterOut.status, 401);
+
+  // Remember me toggle controls persistent Max-Age cookie
+  const nonRemember = await loginAs('student.test@helpdesk.local', 'Password123!', { remember: false });
+  assert.equal(/Max-Age=/i.test(nonRemember.setCookie), false);
+  const remembered = await loginAs('student.test@helpdesk.local', 'Password123!', { remember: true });
+  assert.equal(/Max-Age=2592000/i.test(remembered.setCookie), true);
+
+  // Forgot password -> Reset password -> Revokes old session -> Login with new password
+  const forgot = await api('/api/auth/forgot-password', {
+    method: 'POST',
+    body: { email: 'student.test@helpdesk.local' },
+  });
+  assert.equal(forgot.status, 200);
+  assert.match(forgot.data.demo_reset_code, /^\d{6}$/);
+
+  const badCode = await api('/api/auth/reset-password', {
+    method: 'POST',
+    body: {
+      email: 'student.test@helpdesk.local',
+      code: '000000',
+      new_password: 'NewPassword456!',
+    },
+  });
+  assert.equal(badCode.status, 400);
+
+  const resetOk = await api('/api/auth/reset-password', {
+    method: 'POST',
+    body: {
+      email: 'student.test@helpdesk.local',
+      code: forgot.data.demo_reset_code,
+      new_password: 'NewPassword456!',
+    },
+  });
+  assert.equal(resetOk.status, 200);
+
+  // Previous session invalidated after password reset
+  assert.equal((await api('/api/auth/me', { cookie: remembered.cookie })).status, 401);
+
+  // Single-use code cannot be reused
+  const reuse = await api('/api/auth/reset-password', {
+    method: 'POST',
+    body: {
+      email: 'student.test@helpdesk.local',
+      code: forgot.data.demo_reset_code,
+      new_password: 'AnotherPassword789!',
+    },
+  });
+  assert.equal(reuse.status, 400);
+
+  // Login works with new password
+  const relogin = await loginAs('student.test@helpdesk.local', 'NewPassword456!');
+  assert.equal(relogin.user.email, 'student.test@helpdesk.local');
 });
 
 test('Ticket creation generates unique HD-XXXX IDs and ignores requester privilege fields', async () => {

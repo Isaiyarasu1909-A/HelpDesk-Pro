@@ -29,6 +29,10 @@ const {
   parseCookies,
   buildSessionCookie,
   clearSessionCookie,
+  createMathCaptcha,
+  verifyMathCaptcha,
+  generateResetCode,
+  verifyTokenHashEqual,
   validateAttachment,
   escapeCsvCell,
   validateOriginIfPresent,
@@ -120,16 +124,17 @@ function getAuthenticatedUser(req, db, config) {
   return { user: publicUser(row), tokenHash };
 }
 
-function createSession(db, userId, config) {
+function createSession(db, userId, config, remember = false) {
   const token = generateSessionToken();
   const tokenHash = hashToken(token);
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + config.sessionTtlMs).toISOString();
+  const ttlMs = remember ? config.rememberSessionTtlMs : config.sessionTtlMs;
+  const expiresAt = new Date(now.getTime() + ttlMs).toISOString();
   db.prepare(`
     INSERT INTO sessions (token_hash, user_id, expires_at, created_at)
     VALUES (?, ?, ?, ?)
   `).run(tokenHash, userId, expiresAt, now.toISOString());
-  const maxAgeSeconds = Math.floor(config.sessionTtlMs / 1000);
+  const maxAgeSeconds = remember ? Math.floor(ttlMs / 1000) : null;
   return {
     token,
     cookie: buildSessionCookie(config.sessionCookieName, token, maxAgeSeconds, config.cookieSecure),
@@ -377,10 +382,113 @@ async function handleApiRequest(req, res, url, db, config) {
       return sendJson(res, 201, { user: newUser }, { 'Set-Cookie': session.cookie });
     }
 
+    if (pathname === '/api/auth/captcha' && method === 'GET') {
+      const captcha = createMathCaptcha(config.captchaSecret, config.captchaTtlMs);
+      return sendJson(res, 200, captcha);
+    }
+
+    if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+      const body = await readJsonBody(req, config.maxJsonBodyBytes);
+      const email = normalizeEmail(body.email);
+      if (!isValidEmail(email)) {
+        return sendError(res, 400, 'Please enter a valid registered email address.');
+      }
+
+      const userRow = db.prepare('SELECT user_id, name, email, role FROM users WHERE email = ?').get(email);
+      let demoCode = null;
+      if (userRow) {
+        const now = new Date();
+        const code = generateResetCode();
+        const expiresAt = new Date(now.getTime() + config.passwordResetTtlMs).toISOString();
+        withTransaction(db, () => {
+          db.prepare('UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL')
+            .run(now.toISOString(), userRow.user_id);
+          db.prepare(`
+            INSERT INTO password_resets (user_id, token_hash, attempts, expires_at, created_at)
+            VALUES (?, ?, 0, ?, ?)
+          `).run(userRow.user_id, hashToken(code), expiresAt, now.toISOString());
+          createAuditLog(db, {
+            actor: publicUser(userRow),
+            action: 'PASSWORD_RESET_REQUESTED',
+            details: `Password reset code requested for ${email}.`,
+            createdAt: now.toISOString(),
+          });
+        });
+        if (config.allowDemoPasswordReset) {
+          demoCode = code;
+        }
+      }
+
+      return sendJson(res, 200, {
+        ok: true,
+        message: 'If an account matches that email, a 6-digit verification code has been generated (valid for 15 minutes).',
+        demo_mode: config.allowDemoPasswordReset,
+        ...(demoCode ? { demo_reset_code: demoCode } : {}),
+      });
+    }
+
+    if (pathname === '/api/auth/reset-password' && method === 'POST') {
+      const body = await readJsonBody(req, config.maxJsonBodyBytes);
+      const email = normalizeEmail(body.email);
+      const code = String(body.code || '').trim();
+      const newPassword = String(body.new_password || '');
+
+      if (!isValidEmail(email)) {
+        return sendError(res, 400, 'Please enter a valid email address.');
+      }
+      if (!/^\d{6}$/.test(code)) {
+        return sendError(res, 400, 'Please enter the 6-digit verification code.');
+      }
+      if (newPassword.length < 8 || newPassword.length > 128) {
+        return sendError(res, 400, 'New password must be at least 8 characters long.');
+      }
+
+      const userRow = db.prepare('SELECT user_id, name, email, role FROM users WHERE email = ?').get(email);
+      if (!userRow) {
+        return sendError(res, 400, 'Invalid or expired verification code.');
+      }
+
+      const resetRow = db.prepare(`
+        SELECT * FROM password_resets
+        WHERE user_id = ? AND used_at IS NULL
+        ORDER BY reset_id DESC
+        LIMIT 1
+      `).get(userRow.user_id);
+
+      if (!resetRow || Date.parse(resetRow.expires_at) <= Date.now() || Number(resetRow.attempts) >= 5) {
+        return sendError(res, 400, 'Verification code has expired or reached max attempts. Please request a new code.');
+      }
+
+      if (!verifyTokenHashEqual(code, resetRow.token_hash)) {
+        db.prepare('UPDATE password_resets SET attempts = attempts + 1 WHERE reset_id = ?').run(resetRow.reset_id);
+        return sendError(res, 400, 'Invalid verification code. Please double-check and try again.');
+      }
+
+      const now = new Date().toISOString();
+      const newHash = hashPassword(newPassword);
+      withTransaction(db, () => {
+        db.prepare('UPDATE users SET password_hash = ? WHERE user_id = ?').run(newHash, userRow.user_id);
+        db.prepare('UPDATE password_resets SET used_at = ? WHERE reset_id = ?').run(now, resetRow.reset_id);
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(userRow.user_id);
+        createAuditLog(db, {
+          actor: publicUser(userRow),
+          action: 'PASSWORD_RESET_COMPLETED',
+          details: `Password reset completed and active sessions revoked (${email}).`,
+          createdAt: now,
+        });
+      });
+
+      return sendJson(res, 200, {
+        ok: true,
+        message: 'Password updated successfully. You can now sign in with your new password.',
+      });
+    }
+
     if (pathname === '/api/auth/login' && method === 'POST') {
       const body = await readJsonBody(req, config.maxJsonBodyBytes);
       const email = normalizeEmail(body.email);
       const password = String(body.password || '');
+      const remember = Boolean(body.remember);
 
       if (!email || !password) {
         return sendError(res, 400, 'Email and password are required.');
@@ -391,12 +499,12 @@ async function handleApiRequest(req, res, url, db, config) {
         return sendError(res, 401, 'Invalid email or password.');
       }
 
-      const session = createSession(db, userRow.user_id, config);
+      const session = createSession(db, userRow.user_id, config, remember);
       const user = publicUser(userRow);
       createAuditLog(db, {
         actor: user,
         action: 'USER_LOGIN',
-        details: `Signed in (${user.email}).`,
+        details: `Signed in (${user.email})${remember ? ' [remember me]' : ''}.`,
       });
 
       return sendJson(res, 200, { user }, { 'Set-Cookie': session.cookie });
