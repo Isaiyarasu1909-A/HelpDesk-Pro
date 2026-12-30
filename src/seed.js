@@ -14,7 +14,9 @@ function seedIfEmpty(db, config) {
   const existingUsers = db.prepare('SELECT COUNT(*) AS cnt FROM users').get().cnt;
   if (existingUsers > 0) return false;
 
-  const demoPasswordHash = hashPassword('HelpDesk@123');
+  // Fixed salt for seeded demo accounts so independent serverless instances agree on password_hash/version.
+  // All registered and reset passwords always generate fresh random salts.
+  const demoPasswordHash = hashPassword('HelpDesk@123', '48656c704465736b50726f5365656431');
   const slaMap = getSlaMap(db);
 
   withTransaction(db, () => {

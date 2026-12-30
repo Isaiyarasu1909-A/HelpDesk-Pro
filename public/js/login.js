@@ -44,6 +44,25 @@
     return null;
   }
 
+  function resolvePostLoginUrl(user) {
+    const fallback = user.dashboard_url || '/requester-dashboard.html';
+    const next = safeNextUrl();
+    if (!next) return fallback;
+    if (next.startsWith('/ticket-details.html') || next.startsWith('/create-ticket.html')) {
+      return next;
+    }
+    if (next.startsWith('/admin-dashboard.html') && (user.role === 'admin' || user.role === 'team_lead')) {
+      return next;
+    }
+    if (next.startsWith('/agent-dashboard.html') && user.role === 'agent') {
+      return next;
+    }
+    if (next.startsWith('/requester-dashboard.html') && user.role === 'requester') {
+      return next;
+    }
+    return fallback;
+  }
+
   function replayFade(el) {
     el.classList.remove('login-panel-anim');
     void el.offsetWidth;
@@ -148,7 +167,7 @@
         method: 'POST',
         body: { email, password, remember },
       });
-      const dest = safeNextUrl() || data.user.dashboard_url || '/requester-dashboard.html';
+      const dest = resolvePostLoginUrl(data.user);
       window.location.href = dest;
     } catch (err) {
       HD.safeAlert(alertBox, err.message || 'Sign in failed.');

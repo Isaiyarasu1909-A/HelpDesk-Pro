@@ -25,6 +25,9 @@ const {
   hashPassword,
   verifyPassword,
   generateSessionToken,
+  passwordVersion,
+  createSignedSessionToken,
+  verifySignedSessionToken,
   hashToken,
   parseCookies,
   buildSessionCookie,
@@ -109,6 +112,40 @@ function getAuthenticatedUser(req, db, config) {
   if (!token) return null;
 
   const tokenHash = hashToken(token);
+
+  // Fast path: signed stateless session token (works consistently across serverless instances)
+  if (token.startsWith('hd1.')) {
+    const payload = verifySignedSessionToken(config.sessionSecret, token);
+    if (!payload) return null;
+
+    const revoked = db.prepare('SELECT sid FROM revoked_sessions WHERE sid = ?').get(payload.sid);
+    if (revoked) return null;
+
+    const userRow = db.prepare('SELECT user_id, name, email, role, password_hash, created_at FROM users WHERE user_id = ?').get(payload.uid);
+    if (userRow) {
+      if (passwordVersion(userRow.password_hash) !== payload.pv) return null;
+      return { user: publicUser(userRow), tokenHash, sid: payload.sid, exp: payload.exp };
+    }
+
+    // Only allow fallback identity when running on serverless ephemeral storage
+    if (process.env.VERCEL === '1') {
+      return {
+        user: publicUser({
+          user_id: payload.uid,
+          name: payload.name,
+          email: payload.email,
+          role: payload.role,
+          created_at: new Date().toISOString(),
+        }),
+        tokenHash,
+        sid: payload.sid,
+        exp: payload.exp,
+      };
+    }
+    return null;
+  }
+
+  // Fallback for legacy opaque DB session tokens
   const row = db.prepare(`
     SELECT s.session_id, s.expires_at, u.user_id, u.name, u.email, u.role, u.created_at
     FROM sessions s
@@ -121,19 +158,29 @@ function getAuthenticatedUser(req, db, config) {
     db.prepare('DELETE FROM sessions WHERE session_id = ?').run(row.session_id);
     return null;
   }
-  return { user: publicUser(row), tokenHash };
+  return { user: publicUser(row), tokenHash, sid: null, exp: Date.parse(row.expires_at) };
 }
 
-function createSession(db, userId, config, remember = false) {
-  const token = generateSessionToken();
-  const tokenHash = hashToken(token);
+function createSession(db, userRow, config, remember = false) {
+  const sid = generateSessionToken().slice(0, 32);
   const now = new Date();
   const ttlMs = remember ? config.rememberSessionTtlMs : config.sessionTtlMs;
-  const expiresAt = new Date(now.getTime() + ttlMs).toISOString();
+  const expMs = now.getTime() + ttlMs;
+  const expiresAt = new Date(expMs).toISOString();
+  const token = createSignedSessionToken(config.sessionSecret, {
+    sid,
+    user_id: userRow.user_id,
+    email: userRow.email,
+    name: userRow.name,
+    role: userRow.role,
+    exp: expMs,
+    pv: passwordVersion(userRow.password_hash),
+  });
+  const tokenHash = hashToken(token);
   db.prepare(`
     INSERT INTO sessions (token_hash, user_id, expires_at, created_at)
     VALUES (?, ?, ?, ?)
-  `).run(tokenHash, userId, expiresAt, now.toISOString());
+  `).run(tokenHash, userRow.user_id, expiresAt, now.toISOString());
   const maxAgeSeconds = remember ? Math.floor(ttlMs / 1000) : null;
   return {
     token,
@@ -370,7 +417,8 @@ async function handleApiRequest(req, res, url, db, config) {
         `).run(name, email, passwordHash, now).lastInsertRowid
       );
 
-      const newUser = publicUser(db.prepare('SELECT user_id, name, email, role, created_at FROM users WHERE user_id = ?').get(userId));
+      const newUserRow = db.prepare('SELECT user_id, name, email, role, password_hash, created_at FROM users WHERE user_id = ?').get(userId);
+      const newUser = publicUser(newUserRow);
       createAuditLog(db, {
         actor: newUser,
         action: 'USER_REGISTERED',
@@ -378,7 +426,7 @@ async function handleApiRequest(req, res, url, db, config) {
         createdAt: now,
       });
 
-      const session = createSession(db, userId, config);
+      const session = createSession(db, newUserRow, config);
       return sendJson(res, 201, { user: newUser }, { 'Set-Cookie': session.cookie });
     }
 
@@ -499,7 +547,7 @@ async function handleApiRequest(req, res, url, db, config) {
         return sendError(res, 401, 'Invalid email or password.');
       }
 
-      const session = createSession(db, userRow.user_id, config, remember);
+      const session = createSession(db, userRow, config, remember);
       const user = publicUser(userRow);
       createAuditLog(db, {
         actor: user,
@@ -514,6 +562,10 @@ async function handleApiRequest(req, res, url, db, config) {
       const auth = getAuthenticatedUser(req, db, config);
       if (auth) {
         db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(auth.tokenHash);
+        if (auth.sid) {
+          db.prepare('INSERT OR IGNORE INTO revoked_sessions (sid, expires_at) VALUES (?, ?)')
+            .run(auth.sid, new Date(auth.exp || Date.now() + config.sessionTtlMs).toISOString());
+        }
       }
       return sendJson(res, 200, { ok: true }, { 'Set-Cookie': clearSessionCookie(config.sessionCookieName, config.cookieSecure) });
     }

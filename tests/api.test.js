@@ -454,3 +454,51 @@ test('Search filters, dashboard workload, overdue alerts, feedback, SLA update, 
   assert.equal(audit.status, 200);
   assert.ok(audit.data.audit_logs.length >= 1);
 });
+
+test('Signed session cookie works across separate cold serverless instances sharing sessionSecret', async () => {
+  const sharedSecret = 'test-shared-secret-across-containers-1234567890';
+  const dir1 = fs.mkdtempSync(path.join(os.tmpdir(), 'helpdesk-c1-'));
+  const dir2 = fs.mkdtempSync(path.join(os.tmpdir(), 'helpdesk-c2-'));
+  const app1 = createApp({ dataDir: path.join(dir1, 'data'), uploadsDir: path.join(dir1, 'uploads'), sessionSecret: sharedSecret, port: 0, host: '127.0.0.1' });
+  const app2 = createApp({ dataDir: path.join(dir2, 'data'), uploadsDir: path.join(dir2, 'uploads'), sessionSecret: sharedSecret, port: 0, host: '127.0.0.1' });
+
+  await new Promise((resolve) => app1.server.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => app2.server.listen(0, '127.0.0.1', resolve));
+
+  try {
+    const url1 = `http://127.0.0.1:${app1.server.address().port}`;
+    const url2 = `http://127.0.0.1:${app2.server.address().port}`;
+
+    // Login on container 1 as Priya (agent)
+    const loginRes = await fetch(`${url1}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'priya@helpdesk.local', password: 'HelpDesk@123' }),
+    });
+    assert.equal(loginRes.status, 200);
+    const cookie = extractCookie(loginRes);
+    assert.ok(cookie.includes('hd1.'), 'Expected signed hd1 session token');
+
+    // Subsequent calls hitting container 2 (empty sessions table!) must succeed
+    const me2 = await fetch(`${url2}/api/auth/me`, { headers: { Cookie: cookie } });
+    assert.equal(me2.status, 200);
+    const me2Json = await me2.json();
+    assert.equal(me2Json.user.email, 'priya@helpdesk.local');
+
+    const tickets2 = await fetch(`${url2}/api/tickets?scope=assigned`, { headers: { Cookie: cookie } });
+    assert.equal(tickets2.status, 200);
+    const tickets2Json = await tickets2.json();
+    assert.ok(tickets2Json.tickets.length >= 1);
+
+    // Tampered token rejected
+    const badRes = await fetch(`${url2}/api/auth/me`, { headers: { Cookie: `${cookie}tampered` } });
+    assert.equal(badRes.status, 401);
+  } finally {
+    await new Promise((resolve) => app1.server.close(resolve));
+    await new Promise((resolve) => app2.server.close(resolve));
+    app1.db.close();
+    app2.db.close();
+    fs.rmSync(dir1, { recursive: true, force: true });
+    fs.rmSync(dir2, { recursive: true, force: true });
+  }
+});

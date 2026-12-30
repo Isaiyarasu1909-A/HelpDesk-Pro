@@ -14,6 +14,15 @@ function resolveCaptchaSecret(overrides) {
   return crypto.randomBytes(32).toString('hex');
 }
 
+function resolveSessionSecret(overrides) {
+  if (overrides.sessionSecret) return overrides.sessionSecret;
+  if (process.env.HELPDESK_SESSION_SECRET) return process.env.HELPDESK_SESSION_SECRET;
+  if (process.env.VERCEL_PROJECT_ID) {
+    return crypto.createHash('sha256').update(`helpdesk-session:${process.env.VERCEL_PROJECT_ID}`).digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
 function createConfig(overrides = {}) {
   const isServerless = process.env.VERCEL === '1' || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
   const defaultDataDir = isServerless ? path.join('/tmp', 'helpdesk-data') : path.join(ROOT_DIR, 'data');
@@ -31,6 +40,7 @@ function createConfig(overrides = {}) {
     dbPath: overrides.dbPath || path.join(dataDir, 'helpdesk.sqlite'),
     uploadsDir,
     sessionCookieName: 'hd_session',
+    sessionSecret: resolveSessionSecret(overrides),
     cookieSecure: Boolean(overrides.cookieSecure ?? process.env.VERCEL === '1'),
     sessionTtlMs: 1000 * 60 * 60 * 24, // 24 hours (browser session cookie when remember=false)
     rememberSessionTtlMs: 1000 * 60 * 60 * 24 * 30, // 30 days (when remember=true)

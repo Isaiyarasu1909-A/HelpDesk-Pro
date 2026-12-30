@@ -189,6 +189,11 @@ function initSchema(db) {
 
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 
+    CREATE TABLE IF NOT EXISTS revoked_sessions (
+      sid TEXT PRIMARY KEY,
+      expires_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS password_resets (
       reset_id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,

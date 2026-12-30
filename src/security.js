@@ -3,8 +3,8 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
+function hashPassword(password, explicitSalt = null) {
+  const salt = explicitSalt || crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
   return `${salt}:${derived}`;
 }
@@ -23,6 +23,41 @@ function verifyPassword(password, storedHash) {
 
 function generateSessionToken() {
   return crypto.randomBytes(32).toString('hex');
+}
+
+function passwordVersion(passwordHash) {
+  return crypto.createHash('sha256').update(String(passwordHash || '')).digest('hex').slice(0, 16);
+}
+
+function createSignedSessionToken(secret, { sid, user_id, email, name, role, exp, pv }) {
+  const payloadJson = JSON.stringify({ sid, uid: user_id, email, name, role, exp, pv });
+  const payloadB64 = Buffer.from(payloadJson, 'utf8').toString('base64url');
+  const sigB64 = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  return `hd1.${payloadB64}.${sigB64}`;
+}
+
+function verifySignedSessionToken(secret, token) {
+  if (typeof token !== 'string' || !token.startsWith('hd1.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return null;
+
+  const expectedB64 = crypto.createHmac('sha256', secret).update(payloadB64).digest('base64url');
+  const sigBuf = Buffer.from(sigB64, 'utf8');
+  const expectedBuf = Buffer.from(expectedB64, 'utf8');
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const data = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!data || typeof data.exp !== 'number' || data.exp <= Date.now()) return null;
+    if (!data.sid || !Number.isInteger(data.uid) || !data.email) return null;
+    return data;
+  } catch {
+    return null;
+  }
 }
 
 function hashToken(token) {
@@ -234,6 +269,9 @@ module.exports = {
   hashPassword,
   verifyPassword,
   generateSessionToken,
+  passwordVersion,
+  createSignedSessionToken,
+  verifySignedSessionToken,
   hashToken,
   parseCookies,
   buildSessionCookie,
