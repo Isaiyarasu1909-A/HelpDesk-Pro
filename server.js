@@ -80,11 +80,30 @@ function createApp(overrides = {}) {
       return;
     }
 
-    if (url.pathname === '/' || url.pathname === '/index.html') {
+    if (url.pathname === '/') {
       const auth = getAuthenticatedUser(req, db, config);
-      const target = auth ? dashboardPathForRole(auth.user.role) : '/login.html';
-      res.writeHead(302, { Location: target });
-      res.end();
+      if (auth) {
+        res.writeHead(302, { Location: dashboardPathForRole(auth.user.role) });
+        res.end();
+        return;
+      }
+      const indexPath = path.join(publicRoot, 'index.html');
+      fs.stat(indexPath, (err, stat) => {
+        if (err || !stat.isFile()) {
+          res.writeHead(302, { Location: '/login.html' });
+          res.end();
+          return;
+        }
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        });
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        fs.createReadStream(indexPath).pipe(res);
+      });
       return;
     }
 

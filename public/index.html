@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HelpDesk Pro – Complaint &amp; Support Ticket Management System</title>
+  <meta name="description" content="HelpDesk Pro is a structured complaint and support ticket management demo application with unique ticket IDs, role-based access control, SLA tracking, and audit trails.">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="landing-body">
+  <header class="landing-nav">
+    <div class="landing-container landing-nav-inner">
+      <a href="/" class="landing-brand">
+        <span class="brand-mark brand-mark-blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+        </span>
+        <span>HelpDesk <strong class="landing-brand-accent">Pro</strong></span>
+      </a>
+
+      <nav class="landing-links" aria-label="Page sections">
+        <a href="#workflow">Workflow</a>
+        <a href="#features">Features</a>
+        <a href="#roles">Roles</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <a href="/login.html" class="btn btn-secondary btn-sm">Sign In</a>
+        <a href="/register.html" class="btn btn-primary btn-sm">Create Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="landing-container landing-hero-inner">
+        <span class="landing-pill">Educational &amp; Demo Project · Support Ticketing Platform</span>
+        <h1 class="landing-title">
+          Track every complaint clearly with <span class="landing-title-highlight">HelpDesk Pro</span>
+        </h1>
+        <p class="landing-subtitle">
+          A structured complaint and support ticket management system designed for businesses, educational institutions, and service teams. Every request receives a unique reference number, clear staff ownership, priority SLA deadlines, and a complete resolution history.
+        </p>
+
+        <div class="landing-cta-row">
+          <a href="/login.html" class="btn btn-primary landing-cta-primary">
+            <span>Sign In to Workspace</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+          <a href="/register.html" class="btn btn-secondary landing-cta-secondary">Create Requester Account</a>
+        </div>
+
+        <div class="landing-notice" role="note">
+          <strong>Demo Environment Notice:</strong> HelpDesk Pro is an independent student/portfolio demonstration using synthetic sample tickets and sample accounts. Please do not submit real personal passwords or sensitive documents.
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section landing-section-alt" id="workflow">
+      <div class="landing-container">
+        <div class="landing-section-head">
+          <h2>Controlled 5-stage ticket workflow</h2>
+          <p>Server-enforced transitions prevent accidental skips and keep requesters informed at every step.</p>
+        </div>
+        <div class="landing-steps">
+          <article class="landing-step">
+            <span class="badge status-open"><span class="badge-dot"></span>Open</span>
+            <h3>1. Submitted</h3>
+            <p>Requester files a complaint with category, details, and optional file attachment; receives an <strong>HD-XXXX</strong> ID.</p>
+          </article>
+          <article class="landing-step">
+            <span class="badge status-assigned"><span class="badge-dot"></span>Assigned</span>
+            <h3>2. Owned</h3>
+            <p>Team Lead or Admin assigns the ticket to an authorized support agent and sets priority.</p>
+          </article>
+          <article class="landing-step">
+            <span class="badge status-in-progress"><span class="badge-dot"></span>In Progress</span>
+            <h3>3. Investigated</h3>
+            <p>Support staff actively diagnoses the issue and posts updates inside the ticket thread.</p>
+          </article>
+          <article class="landing-step">
+            <span class="badge status-waiting"><span class="badge-dot"></span>Waiting for Requester</span>
+            <h3>4. Clarified</h3>
+            <p>Agent asks for extra information or screenshots while keeping SLA history visible.</p>
+          </article>
+          <article class="landing-step">
+            <span class="badge status-resolved"><span class="badge-dot"></span>Resolved</span>
+            <h3>5. Completed</h3>
+            <p>Closed with a required resolution note, full history saved, and optional 1–5 star feedback.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="features">
+      <div class="landing-container">
+        <div class="landing-section-head">
+          <h2>Everything a support desk needs</h2>
+          <p>Built with clean web standards, role-based access control, strict security headers, and zero third-party client scripts.</p>
+        </div>
+        <div class="landing-feature-grid">
+          <article class="landing-feature-card">
+            <h3>Unique Ticket Numbers</h3>
+            <p>Sequential <strong>HD-1001</strong> style identifiers generated atomically for easy tracking and search.</p>
+          </article>
+          <article class="landing-feature-card">
+            <h3>Conversation &amp; Attachments</h3>
+            <p>Chronological thread with comments, resolution notes, and validated uploads (extension, MIME, magic-byte &amp; 5 MB caps).</p>
+          </article>
+          <article class="landing-feature-card">
+            <h3>Priority SLA &amp; Overdue Alerts</h3>
+            <p>Configurable deadline hours for Low, Medium, High, and Critical tickets with automatic overdue highlighting.</p>
+          </article>
+          <article class="landing-feature-card">
+            <h3>Agent Workload Balance</h3>
+            <p>Visual workload breakdown helps Team Leads monitor active, waiting, and overdue tickets per employee.</p>
+          </article>
+          <article class="landing-feature-card">
+            <h3>Advanced Search &amp; Filters</h3>
+            <p>Filter live by ticket number, keyword, category, priority, status, assigned employee, or overdue status.</p>
+          </article>
+          <article class="landing-feature-card">
+            <h3>Timestamped Audit Trail</h3>
+            <p>Complete history of ticket creation, assignments, priority edits, status transitions, comments, and feedback.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section landing-section-alt" id="roles">
+      <div class="landing-container">
+        <div class="landing-section-head">
+          <h2>Four role-specific workspaces</h2>
+          <p>Access permissions are enforced server-side on every endpoint and reflected across the interface.</p>
+        </div>
+        <div class="landing-roles-grid">
+          <article class="landing-role-card">
+            <h3>Requester</h3>
+            <p>Submit complaints, attach files, follow status updates, reply to agents, and rate resolved tickets.</p>
+          </article>
+          <article class="landing-role-card">
+            <h3>Support Agent</h3>
+            <p>Work assigned queue tickets, update priority and status transitions, communicate updates, and add resolution notes.</p>
+          </article>
+          <article class="landing-role-card">
+            <h3>Team Lead</h3>
+            <p>Monitor all team tickets, review overdue SLA alerts, balance employee workload, assign owners, and export CSV reports.</p>
+          </article>
+          <article class="landing-role-card">
+            <h3>Administrator</h3>
+            <p>Full operational oversight plus category management, configurable SLA rules, user accounts, role updates, and global audit logs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="landing-container landing-footer-inner">
+      <p>© 2026 HelpDesk Pro · Complaint &amp; Support Ticket Management System (Demo Project)</p>
+      <div class="row-wrap">
+        <a href="/login.html">Sign In</a>
+        <span class="muted">·</span>
+        <a href="/register.html">Create Account</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
