@@ -7,7 +7,8 @@
     { "source": "/create-ticket", "destination": "/create-ticket.html" },
     { "source": "/agent-dashboard", "destination": "/agent-dashboard.html" },
     { "source": "/ticket-details", "destination": "/ticket-details.html" },
-    { "source": "/admin-dashboard", "destination": "/admin-dashboard.html" }
+    { "source": "/admin-dashboard", "destination": "/admin-dashboard.html" },
+    { "source": "/settings", "destination": "/settings.html" }
   ],
   "headers": [
     {

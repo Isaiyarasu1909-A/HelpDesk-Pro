@@ -30,6 +30,7 @@ const PAGE_ALIASES = {
   '/agent-dashboard': 'agent-dashboard.html',
   '/ticket-details': 'ticket-details.html',
   '/admin-dashboard': 'admin-dashboard.html',
+  '/settings': 'settings.html',
 };
 
 function applySecurityHeaders(res) {

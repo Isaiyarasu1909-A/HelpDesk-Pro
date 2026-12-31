@@ -502,3 +502,71 @@ test('Signed session cookie works across separate cold serverless instances shar
     fs.rmSync(dir2, { recursive: true, force: true });
   }
 });
+
+test('User profile, theme/tour preferences, and change password work per account', async () => {
+  const reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Settings Test User',
+      email: 'settings.user@helpdesk.local',
+      password: 'Password123!',
+    },
+  });
+  assert.equal(reg.status, 201);
+  assert.equal(reg.data.user.theme, 'light');
+  assert.equal(reg.data.user.auto_tour, true);
+
+  // Update display name
+  const prof = await api('/api/auth/profile', {
+    method: 'PUT',
+    cookie: reg.cookie,
+    body: { name: 'Settings Updated Name' },
+  });
+  assert.equal(prof.status, 200);
+  assert.equal(prof.data.user.name, 'Settings Updated Name');
+  const activeCookie = prof.cookie || reg.cookie;
+
+  // Reject invalid theme
+  assert.equal(
+    (await api('/api/auth/preferences', { method: 'PUT', cookie: activeCookie, body: { theme: 'neon' } })).status,
+    400
+  );
+
+  // Save dark theme + disable auto tour
+  const pref = await api('/api/auth/preferences', {
+    method: 'PUT',
+    cookie: activeCookie,
+    body: { theme: 'dark', auto_tour: false },
+  });
+  assert.equal(pref.status, 200);
+  assert.equal(pref.data.user.theme, 'dark');
+  assert.equal(pref.data.user.auto_tour, false);
+
+  // Change password: wrong current rejected, valid succeeds & revokes old cookie
+  assert.equal(
+    (await api('/api/auth/password', {
+      method: 'PUT',
+      cookie: activeCookie,
+      body: { current_password: 'WrongPassword', new_password: 'NewPassword789!' },
+    })).status,
+    400
+  );
+
+  const pwdOk = await api('/api/auth/password', {
+    method: 'PUT',
+    cookie: activeCookie,
+    body: { current_password: 'Password123!', new_password: 'NewPassword789!' },
+  });
+  assert.equal(pwdOk.status, 200);
+  assert.ok(pwdOk.cookie);
+
+  // Old cookie invalidated because password version rotated
+  assert.equal((await api('/api/auth/me', { cookie: activeCookie })).status, 401);
+
+  // New cookie works and retains preferences + updated name
+  const meAfter = await api('/api/auth/me', { cookie: pwdOk.cookie });
+  assert.equal(meAfter.status, 200);
+  assert.equal(meAfter.data.user.name, 'Settings Updated Name');
+  assert.equal(meAfter.data.user.theme, 'dark');
+  assert.equal(meAfter.data.user.auto_tour, false);
+});

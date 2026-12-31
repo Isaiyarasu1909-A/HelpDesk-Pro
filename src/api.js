@@ -95,6 +95,8 @@ function publicUser(row) {
     email: row.email,
     role: row.role,
     role_label: ROLE_LABELS[row.role] || row.role,
+    theme: row.theme === 'dark' ? 'dark' : 'light',
+    auto_tour: row.auto_tour !== undefined ? Boolean(row.auto_tour) : true,
     created_at: row.created_at,
     dashboard_url: dashboardPathForRole(row.role),
   };
@@ -121,7 +123,7 @@ function getAuthenticatedUser(req, db, config) {
     const revoked = db.prepare('SELECT sid FROM revoked_sessions WHERE sid = ?').get(payload.sid);
     if (revoked) return null;
 
-    const userRow = db.prepare('SELECT user_id, name, email, role, password_hash, created_at FROM users WHERE user_id = ?').get(payload.uid);
+    const userRow = db.prepare('SELECT user_id, name, email, role, theme, auto_tour, password_hash, created_at FROM users WHERE user_id = ?').get(payload.uid);
     if (userRow) {
       if (passwordVersion(userRow.password_hash) !== payload.pv) return null;
       return { user: publicUser(userRow), tokenHash, sid: payload.sid, exp: payload.exp };
@@ -147,7 +149,7 @@ function getAuthenticatedUser(req, db, config) {
 
   // Fallback for legacy opaque DB session tokens
   const row = db.prepare(`
-    SELECT s.session_id, s.expires_at, u.user_id, u.name, u.email, u.role, u.created_at
+    SELECT s.session_id, s.expires_at, u.user_id, u.name, u.email, u.role, u.theme, u.auto_tour, u.created_at
     FROM sessions s
     JOIN users u ON u.user_id = s.user_id
     WHERE s.token_hash = ?
@@ -580,6 +582,89 @@ async function handleApiRequest(req, res, url, db, config) {
     if (pathname === '/api/auth/me' && method === 'GET') {
       const unread = db.prepare('SELECT COUNT(*) AS cnt FROM notifications WHERE user_id = ? AND is_read = 0').get(user.user_id).cnt;
       return sendJson(res, 200, { user, unread_notifications: Number(unread) });
+    }
+
+    if (pathname === '/api/auth/profile' && method === 'PUT') {
+      const body = await readJsonBody(req, config.maxJsonBodyBytes);
+      const name = String(body.name || '').trim();
+      if (name.length < 2 || name.length > 100) {
+        return sendError(res, 400, 'Display name must be between 2 and 100 characters.');
+      }
+
+      db.prepare('UPDATE users SET name = ? WHERE user_id = ?').run(name, user.user_id);
+      const updatedRow = db.prepare('SELECT user_id, name, email, role, theme, auto_tour, password_hash, created_at FROM users WHERE user_id = ?').get(user.user_id);
+      const updatedUser = publicUser(updatedRow);
+      createAuditLog(db, {
+        actor: updatedUser,
+        action: 'PROFILE_UPDATED',
+        details: `Updated display name to "${name}".`,
+      });
+      const refreshedSession = createSession(db, updatedRow, config, false);
+      return sendJson(res, 200, { user: updatedUser }, { 'Set-Cookie': refreshedSession.cookie });
+    }
+
+    if (pathname === '/api/auth/preferences' && method === 'PUT') {
+      const body = await readJsonBody(req, config.maxJsonBodyBytes);
+      const currentRow = db.prepare('SELECT user_id, name, email, role, theme, auto_tour, created_at FROM users WHERE user_id = ?').get(user.user_id);
+      if (!currentRow) return sendError(res, 404, 'User not found.');
+
+      let theme = currentRow.theme === 'dark' ? 'dark' : 'light';
+      if (body.theme !== undefined) {
+        const requestedTheme = String(body.theme).trim().toLowerCase();
+        if (requestedTheme !== 'light' && requestedTheme !== 'dark') {
+          return sendError(res, 400, 'Theme must be "light" or "dark".');
+        }
+        theme = requestedTheme;
+      }
+
+      let autoTour = currentRow.auto_tour ? 1 : 0;
+      if (body.auto_tour !== undefined) {
+        autoTour = body.auto_tour ? 1 : 0;
+      }
+
+      db.prepare('UPDATE users SET theme = ?, auto_tour = ? WHERE user_id = ?').run(theme, autoTour, user.user_id);
+      const updatedUser = publicUser(
+        db.prepare('SELECT user_id, name, email, role, theme, auto_tour, created_at FROM users WHERE user_id = ?').get(user.user_id)
+      );
+      return sendJson(res, 200, { user: updatedUser });
+    }
+
+    if (pathname === '/api/auth/password' && method === 'PUT') {
+      const body = await readJsonBody(req, config.maxJsonBodyBytes);
+      const currentPassword = String(body.current_password || '');
+      const newPassword = String(body.new_password || '');
+
+      if (!currentPassword || !newPassword) {
+        return sendError(res, 400, 'Current password and new password are required.');
+      }
+      if (newPassword.length < 8 || newPassword.length > 128) {
+        return sendError(res, 400, 'New password must be at least 8 characters long.');
+      }
+
+      const fullRow = db.prepare('SELECT * FROM users WHERE user_id = ?').get(user.user_id);
+      if (!fullRow || !verifyPassword(currentPassword, fullRow.password_hash)) {
+        return sendError(res, 400, 'Current password is incorrect.');
+      }
+
+      const newHash = hashPassword(newPassword);
+      withTransaction(db, () => {
+        db.prepare('UPDATE users SET password_hash = ? WHERE user_id = ?').run(newHash, user.user_id);
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.user_id);
+        createAuditLog(db, {
+          actor: user,
+          action: 'PASSWORD_CHANGED',
+          details: 'User changed account password from Settings.',
+        });
+      });
+
+      const refreshedRow = db.prepare('SELECT * FROM users WHERE user_id = ?').get(user.user_id);
+      const session = createSession(db, refreshedRow, config, false);
+      return sendJson(
+        res,
+        200,
+        { ok: true, message: 'Password updated successfully.' },
+        { 'Set-Cookie': session.cookie }
+      );
     }
 
     // ── Categories ──────────────────────────────────────────────────────

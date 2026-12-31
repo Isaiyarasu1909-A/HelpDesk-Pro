@@ -21,6 +21,10 @@
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
   };
 
   function icon(name) {
@@ -224,6 +228,150 @@
     container.classList.remove('hidden');
   }
 
+  function getAvatar(userId) {
+    try {
+      const val = window.localStorage.getItem(`hd_avatar_${userId}`);
+      return val && val.startsWith('data:image/') ? val : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setAvatar(userId, dataUrl) {
+    try {
+      window.localStorage.setItem(`hd_avatar_${userId}`, dataUrl);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function clearAvatar(userId) {
+    try {
+      window.localStorage.removeItem(`hd_avatar_${userId}`);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function buildTourSteps(user) {
+    const commonStart = {
+      title: `Welcome to HelpDesk Pro, ${user.name.split(' ')[0]}!`,
+      body: 'Here is a quick walkthrough of your workspace so you can manage complaints and support tickets effortlessly.',
+      tip: `Signed in as ${user.role_label}`,
+    };
+    const roleSteps =
+      user.role === 'requester'
+        ? [
+            { title: 'Track Your Requests', body: 'Your dashboard shows total, pending, waiting-for-you, and resolved tickets with live search and filters.', tip: 'Click any HD-XXXX ID to view updates' },
+            { title: 'Create a New Ticket', body: 'Submit complaints with category, subject, description, and optional file attachments (up to 5 MB).', tip: 'Every request gets a unique HD-XXXX number' },
+            { title: 'Reply & Rate Resolutions', body: 'Open a ticket thread to answer support questions and leave a 1–5 star rating after resolution.', tip: 'Check the bell icon for unread updates' },
+          ]
+        : user.role === 'agent'
+          ? [
+              { title: 'Work Your Agent Queue', body: 'View tickets assigned directly to you, prioritized by SLA deadlines and overdue alerts.', tip: 'Filter by priority, status, or overdue only' },
+              { title: 'Update Status Safely', body: 'Move tickets cleanly through Assigned → In Progress → Waiting for Requester → Resolved with notes.', tip: 'Resolving requires a resolution note' },
+              { title: 'Communicate in Threads', body: 'Post comments, attach diagnostic files, and check full status and audit history on every ticket.', tip: 'Use the Settings page to adjust Dark Mode' },
+            ]
+          : [
+              { title: 'Monitor Tickets & Overdue Alerts', body: 'Track pending, unassigned, and overdue tickets across the organization with instant filtering and CSV export.', tip: 'Overdue alerts trigger from priority SLA hours' },
+              { title: 'Balance Agent Workload', body: 'Use the Support-Agent Workload cards to spot busy or overdue queues and click any agent to filter tickets.', tip: 'Click Assign to route or reassign ownership' },
+              { title: 'Configure Categories, SLAs & Users', body: 'Administrators can manage categories, priority SLA deadlines, user roles, and search the global Audit Trail.', tip: 'Open the Reports tab for status & priority charts' },
+            ];
+
+    return [
+      commonStart,
+      ...roleSteps,
+      {
+        title: 'Customize Appearance & Preferences',
+        body: 'Visit Profile & Settings anytime to upload a photo preview, update your display name, switch between Light & Dark Mode, or turn off this automatic tour.',
+        tip: 'Tip: Use the Dark/Light button in the top bar for instant switching',
+      },
+    ];
+  }
+
+  function startTour(user) {
+    const existing = document.getElementById('hd-tour-dialog');
+    if (existing) existing.remove();
+
+    const steps = buildTourSteps(user);
+    let idx = 0;
+
+    const dialog = document.createElement('dialog');
+    dialog.id = 'hd-tour-dialog';
+    dialog.className = 'modal tour-modal';
+    dialog.setAttribute('aria-labelledby', 'tour-step-title');
+
+    dialog.innerHTML = `
+      <div class="modal-header">
+        <div class="row-wrap">
+          <span class="tour-icon">${icon('compass')}</span>
+          <strong class="small secondary">Workspace Guided Tour</strong>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="tour-close-x" aria-label="Close tour">✕</button>
+      </div>
+      <div class="modal-body stack-md">
+        <div class="tour-progress" id="tour-progress" aria-hidden="true"></div>
+        <h3 id="tour-step-title"></h3>
+        <p class="secondary" id="tour-step-body"></p>
+        <div class="tour-tip small" id="tour-step-tip"></div>
+      </div>
+      <div class="modal-footer tour-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="tour-skip-btn">Skip Tour</button>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="tour-prev-btn">Back</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tour-next-btn">Next</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(dialog);
+
+    const progressEl = dialog.querySelector('#tour-progress');
+    const titleEl = dialog.querySelector('#tour-step-title');
+    const bodyEl = dialog.querySelector('#tour-step-body');
+    const tipEl = dialog.querySelector('#tour-step-tip');
+    const prevBtn = dialog.querySelector('#tour-prev-btn');
+    const nextBtn = dialog.querySelector('#tour-next-btn');
+
+    function renderStep() {
+      const s = steps[idx];
+      titleEl.textContent = s.title;
+      bodyEl.textContent = s.body;
+      tipEl.textContent = s.tip;
+      progressEl.innerHTML = steps
+        .map((_, i) => `<span class="tour-dot${i === idx ? ' active' : i < idx ? ' done' : ''}"></span>`)
+        .join('');
+      prevBtn.disabled = idx === 0;
+      nextBtn.textContent = idx === steps.length - 1 ? 'Finish Tour' : 'Next';
+    }
+
+    const closeTour = () => {
+      dialog.close();
+      dialog.remove();
+    };
+
+    dialog.querySelector('#tour-close-x').addEventListener('click', closeTour);
+    dialog.querySelector('#tour-skip-btn').addEventListener('click', closeTour);
+    prevBtn.addEventListener('click', () => {
+      if (idx > 0) {
+        idx -= 1;
+        renderStep();
+      }
+    });
+    nextBtn.addEventListener('click', () => {
+      if (idx < steps.length - 1) {
+        idx += 1;
+        renderStep();
+      } else {
+        closeTour();
+      }
+    });
+
+    renderStep();
+    dialog.showModal();
+  }
+
   window.HD = {
     icon,
     escapeHtml,
@@ -243,5 +391,9 @@
     debounce,
     applyBarWidths,
     safeAlert,
+    getAvatar,
+    setAvatar,
+    clearAvatar,
+    startTour,
   };
 })();

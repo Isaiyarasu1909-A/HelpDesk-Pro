@@ -36,6 +36,8 @@ function initSchema(db) {
       email TEXT NOT NULL UNIQUE COLLATE NOCASE,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('requester', 'agent', 'team_lead', 'admin')),
+      theme TEXT NOT NULL DEFAULT 'light' CHECK (theme IN ('light', 'dark')),
+      auto_tour INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
     );
 
@@ -207,6 +209,15 @@ function initSchema(db) {
 
     CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id);
   `);
+
+  // Safe schema migration for existing SQLite databases created before user preferences
+  const userCols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+  if (!userCols.includes('theme')) {
+    db.exec("ALTER TABLE users ADD COLUMN theme TEXT NOT NULL DEFAULT 'light' CHECK (theme IN ('light', 'dark'));");
+  }
+  if (!userCols.includes('auto_tour')) {
+    db.exec('ALTER TABLE users ADD COLUMN auto_tour INTEGER NOT NULL DEFAULT 1;');
+  }
 }
 
 function ensureDefaults(db) {

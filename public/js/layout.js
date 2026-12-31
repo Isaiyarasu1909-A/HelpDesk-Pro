@@ -1,4 +1,4 @@
-/* HelpDesk Pro – Shared Authenticated App Shell (Sidebar, Topbar, Notifications) */
+/* HelpDesk Pro – Shared Authenticated App Shell (Sidebar, Topbar, Theme Toggle, Notifications) */
 (function () {
   'use strict';
 
@@ -17,10 +17,37 @@
       items.push({ href: '/requester-dashboard.html', label: 'My Submissions', icon: 'home', key: 'requester-dashboard' });
       items.push({ href: '/create-ticket.html', label: 'Create Ticket', icon: 'plus', key: 'create-ticket' });
     }
+    items.push({ href: '/settings.html', label: 'Settings', icon: 'settings', key: 'settings' });
     return items;
   }
 
-  function renderShell({ user, activePage, title, unreadCount = 0, topbarActionsHtml = '' }) {
+  function avatarMarkup(user) {
+    const photo = HD.getAvatar(user.user_id);
+    if (photo) {
+      return `<img src="${photo}" alt="${HD.escapeHtml(user.name)}">`;
+    }
+    return HD.escapeHtml(HD.initials(user.name));
+  }
+
+  function syncSidebarProfile(user) {
+    const avatarEl = document.getElementById('hd-sidebar-avatar');
+    const nameEl = document.getElementById('hd-sidebar-name');
+    const roleEl = document.getElementById('hd-sidebar-role');
+    if (avatarEl) {
+      avatarEl.className = `avatar ${HD.roleAvatarClass(user.role)}`;
+      avatarEl.innerHTML = avatarMarkup(user);
+    }
+    if (nameEl) nameEl.textContent = user.name;
+    if (roleEl) roleEl.textContent = user.role_label;
+  }
+
+  function themeButtonInner(theme) {
+    return theme === 'dark'
+      ? `${HD.icon('sun')}<span>Light</span>`
+      : `${HD.icon('moon')}<span>Dark</span>`;
+  }
+
+  function renderShell({ user, activePage, title, subtitle = '', unreadCount = 0, topbarActionsHtml = '' }) {
     const sidebarHost = document.getElementById('app-sidebar');
     const topbarHost = document.getElementById('app-topbar');
     const backdrop = document.getElementById('sidebar-backdrop');
@@ -49,11 +76,13 @@
           ${navHtml}
         </nav>
         <div class="sidebar-footer">
-          <span class="avatar ${HD.roleAvatarClass(user.role)}">${HD.escapeHtml(HD.initials(user.name))}</span>
-          <div class="sidebar-user-meta">
-            <div class="sidebar-user-name">${HD.escapeHtml(user.name)}</div>
-            <div class="sidebar-user-role">${HD.escapeHtml(user.role_label)}</div>
-          </div>
+          <a href="/settings.html" class="sidebar-profile-link" title="Open Profile & Settings">
+            <span class="avatar ${HD.roleAvatarClass(user.role)}" id="hd-sidebar-avatar">${avatarMarkup(user)}</span>
+            <span class="sidebar-user-meta">
+              <span class="sidebar-user-name" id="hd-sidebar-name">${HD.escapeHtml(user.name)}</span>
+              <span class="sidebar-user-role" id="hd-sidebar-role">${HD.escapeHtml(user.role_label)}</span>
+            </span>
+          </a>
           <button type="button" class="btn-icon" id="hd-logout-btn" title="Sign out" aria-label="Sign out">
             ${HD.icon('logout')}
           </button>
@@ -61,16 +90,23 @@
       `;
     }
 
+    const currentTheme = window.HDTheme ? window.HDTheme.get() : 'light';
     if (topbarHost) {
       topbarHost.innerHTML = `
         <div class="topbar-left">
           <button type="button" class="menu-btn" id="hd-menu-btn" aria-label="Toggle navigation menu">
             ${HD.icon('menu')}
           </button>
-          <h1 class="topbar-title">${HD.escapeHtml(title)}</h1>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title">${HD.escapeHtml(title)}</h1>
+            ${subtitle ? `<p class="topbar-subtitle">${HD.escapeHtml(subtitle)}</p>` : ''}
+          </div>
         </div>
         <div class="topbar-right">
           ${topbarActionsHtml}
+          <button type="button" class="btn btn-secondary btn-sm theme-toggle-btn" id="hd-theme-toggle" aria-label="Toggle color mode" aria-pressed="${currentTheme === 'dark'}">
+            ${themeButtonInner(currentTheme)}
+          </button>
           <div class="notif-wrap">
             <button type="button" class="btn-icon" id="hd-notif-btn" aria-label="Notifications" aria-expanded="false">
               ${HD.icon('bell')}
@@ -101,6 +137,26 @@
         backdrop.classList.toggle('open');
       });
       backdrop.addEventListener('click', closeDrawer);
+    }
+
+    const themeBtn = document.getElementById('hd-theme-toggle');
+    const updateThemeBtn = (theme) => {
+      if (!themeBtn) return;
+      themeBtn.innerHTML = themeButtonInner(theme);
+      themeBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+    };
+    if (themeBtn && window.HDTheme) {
+      themeBtn.addEventListener('click', () => {
+        const nextTheme = window.HDTheme.toggle();
+        updateThemeBtn(nextTheme);
+        HD.request('/api/auth/preferences', {
+          method: 'PUT',
+          body: { theme: nextTheme },
+        }).catch(() => {});
+      });
+      window.addEventListener('hd-theme-change', (e) => {
+        updateThemeBtn(e.detail.theme);
+      });
     }
 
     const logoutBtn = document.getElementById('hd-logout-btn');
@@ -184,8 +240,20 @@
       }
     }
 
-    return { updateNotificationBadge: updateBadge };
+    // Launch guided tour automatically once after login if enabled for this user
+    if (activePage !== 'settings' && user.auto_tour) {
+      try {
+        if (window.sessionStorage.getItem('hd_show_tour') === '1') {
+          window.sessionStorage.removeItem('hd_show_tour');
+          window.setTimeout(() => HD.startTour(user), 350);
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+
+    return { updateNotificationBadge: updateBadge, syncSidebarProfile };
   }
 
-  window.HDLayout = { renderShell };
+  window.HDLayout = { renderShell, syncSidebarProfile };
 })();

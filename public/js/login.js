@@ -167,6 +167,18 @@
         method: 'POST',
         body: { email, password, remember },
       });
+      if (window.HDTheme && data.user && data.user.theme) {
+        window.HDTheme.set(data.user.theme);
+      }
+      try {
+        if (data.user && data.user.auto_tour) {
+          window.sessionStorage.setItem('hd_show_tour', '1');
+        } else {
+          window.sessionStorage.removeItem('hd_show_tour');
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
       const dest = resolvePostLoginUrl(data.user);
       window.location.href = dest;
     } catch (err) {

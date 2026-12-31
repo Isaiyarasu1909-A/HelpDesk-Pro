@@ -10,6 +10,8 @@ CREATE TABLE users (
     email VARCHAR(160) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('requester', 'agent', 'team_lead', 'admin') NOT NULL DEFAULT 'requester',
+    theme ENUM('light', 'dark') NOT NULL DEFAULT 'light',
+    auto_tour TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

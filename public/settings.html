@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile &amp; Settings – HelpDesk Pro</title>
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content settings-page">
+        <div class="settings-stack">
+          <!-- Card 1: Profile Information -->
+          <section class="card settings-card" aria-labelledby="settings-profile-heading">
+            <div class="settings-card-head">
+              <div>
+                <h2 id="settings-profile-heading">Profile Information</h2>
+                <p class="secondary small">Update your display name and profile photo preview.</p>
+              </div>
+              <span class="badge settings-role-badge" id="settings-role-pill">USER</span>
+            </div>
+
+            <div class="settings-card-body">
+              <div id="profile-alert" class="alert alert-error hidden" role="alert"></div>
+
+              <div class="settings-avatar-row">
+                <div class="settings-avatar-circle" id="settings-avatar-preview" aria-label="Profile photo preview"></div>
+                <div class="stack-sm">
+                  <div class="row-wrap">
+                    <label class="btn btn-secondary btn-sm" for="avatar-file-input">Upload Photo</label>
+                    <input class="sr-only" id="avatar-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                    <button type="button" class="btn btn-ghost btn-sm hidden" id="avatar-remove-btn">Remove</button>
+                  </div>
+                  <p class="field-hint">PNG, JPG, or WEBP up to 2 MB (preview saved locally in browser).</p>
+                </div>
+              </div>
+
+              <form id="profile-form" class="form-stack" novalidate>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="profile-name">Display Name</label>
+                    <input class="input" id="profile-name" name="name" type="text" maxlength="100" required>
+                  </div>
+                  <div class="field">
+                    <label for="profile-email">Email Address</label>
+                    <input class="input settings-readonly" id="profile-email" type="email" readonly>
+                  </div>
+                </div>
+
+                <div class="settings-card-foot">
+                  <span class="small secondary">Account status: <strong class="settings-status-active">Active</strong></span>
+                  <button type="submit" class="btn btn-primary" id="save-profile-btn">Save Profile</button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          <!-- Card 2: Appearance (Light / Dark Mode) -->
+          <section class="card settings-card" aria-labelledby="settings-appearance-heading">
+            <div class="settings-card-head settings-card-head-inline">
+              <div>
+                <h2 id="settings-appearance-heading">Appearance</h2>
+                <p class="secondary small">Choose your preferred HelpDesk Pro color mode. Saved automatically in your browser.</p>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Color mode">
+                <button type="button" class="seg-btn" id="theme-light-btn" aria-pressed="true">Light Mode</button>
+                <button type="button" class="seg-btn" id="theme-dark-btn" aria-pressed="false">Dark Mode</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 3: Workspace Guided Tour -->
+          <section class="card settings-card" aria-labelledby="settings-tour-heading">
+            <div class="settings-card-head settings-card-head-inline">
+              <div class="settings-tour-copy">
+                <div class="row-wrap">
+                  <h2 id="settings-tour-heading">Workspace Guided Tour</h2>
+                  <span class="badge status-resolved" id="tour-status-pill">AUTOMATIC ON</span>
+                </div>
+                <p class="secondary small">Choose whether the walkthrough starts after each successful login. This preference applies only to your account.</p>
+                <label class="checkbox-row settings-tour-check" for="auto-tour-checkbox">
+                  <input type="checkbox" id="auto-tour-checkbox">
+                  <span>Enable Automatic Guide Tour</span>
+                </label>
+              </div>
+              <button type="button" class="btn btn-secondary" id="restart-tour-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                <span>Restart Tour</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Card 4: Account Details & Security -->
+          <section class="card settings-card" aria-labelledby="settings-account-heading">
+            <div class="settings-card-head">
+              <div>
+                <h2 id="settings-account-heading">Account Details</h2>
+                <p class="secondary small">Your role, account identifier, and password security settings.</p>
+              </div>
+            </div>
+            <div class="settings-card-body stack-md">
+              <dl class="settings-kv-grid" id="account-details-kv"></dl>
+
+              <hr class="settings-divider">
+
+              <div class="stack-sm">
+                <h3 class="settings-subheading">Change Password</h3>
+                <div id="password-alert" class="alert alert-error hidden" role="alert"></div>
+                <form id="password-change-form" class="form-stack" novalidate>
+                  <div class="form-grid-3">
+                    <div class="field">
+                      <label for="current-password">Current Password</label>
+                      <input class="input" id="current-password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <div class="field">
+                      <label for="new-password">New Password</label>
+                      <input class="input" id="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Min 8 characters" required>
+                    </div>
+                    <div class="field">
+                      <label for="confirm-new-password">Confirm Password</label>
+                      <input class="input" id="confirm-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter password" required>
+                    </div>
+                  </div>
+                  <div class="settings-card-foot settings-card-foot-end">
+                    <button type="submit" class="btn btn-primary" id="change-password-btn">Update Password</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>
